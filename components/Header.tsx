@@ -1,11 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { User } from '../types';
-
-declare global {
-  interface Window {
-    google: any;
-  }
-}
 
 interface HeaderProps {
   onOpenChat: () => void;
@@ -13,6 +7,7 @@ interface HeaderProps {
   onOpenLocker: () => void;
   onOpenCompare: () => void;
   onOpenAssess: () => void;
+  onOpenAuth: (mode: 'login' | 'signup') => void;
   user: User | null;
   setUser: (user: User | null) => void;
 }
@@ -23,58 +18,18 @@ const Header: React.FC<HeaderProps> = ({
     onOpenLocker, 
     onOpenCompare, 
     onOpenAssess, 
+    onOpenAuth,
     user, 
     setUser 
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
 
-  const handleCredentialResponse = async (response: any) => {
-    try {
-        const base64Url = response.credential.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
-            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-        }).join(''));
-        
-        const payload = JSON.parse(jsonPayload);
-        const newUser = {
-            name: payload.name,
-            email: payload.email,
-            picture: payload.picture
-        };
-
-        // Sync user to Backend
-        await fetch('/api/auth/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(newUser)
-        });
-
-        setUser(newUser);
-    } catch (e) {
-        console.error("Login failed", e);
-    }
-  };
-
   const handleLogout = () => {
       setUser(null);
       setIsProfileMenuOpen(false);
-      // Optional: Clear any local storage/cookies if needed
+      localStorage.removeItem('healthshield_session');
   };
-
-  useEffect(() => {
-    if (window.google && !user) {
-      window.google.accounts.id.initialize({
-        client_id: "487635557174-5thopn5skq9jlhb6hb7i5e5psqcgdd9m.apps.googleusercontent.com",
-        callback: handleCredentialResponse
-      });
-      window.google.accounts.id.renderButton(
-        document.getElementById("googleBtn"),
-        { theme: "outline", size: "large", type: "standard", shape: "pill" }
-      );
-    }
-  }, [user]);
 
   return (
     <header className="bg-white/95 backdrop-blur-md shadow-sm fixed w-full z-50 top-0 transition-all">
@@ -127,69 +82,96 @@ const Header: React.FC<HeaderProps> = ({
                          )}
                      </div>
                  ) : (
-                     <div className="flex items-center gap-4">
-                        <span className="hidden md:block text-sm text-gray-500 font-medium">Already have an account?</span>
-                        <div id="googleBtn"></div>
+                     <div className="flex items-center gap-3">
+                        <button 
+                            onClick={() => onOpenAuth('login')}
+                            className="text-sm font-semibold text-gray-600 hover:text-indigo-600 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors"
+                        >
+                            Log In
+                        </button>
+                        <button 
+                            onClick={() => onOpenAuth('signup')}
+                            className="text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 px-5 py-2.5 rounded-full shadow-lg transition-colors"
+                        >
+                            Get Started
+                        </button>
                      </div>
                  )}
 
-                {/* Mobile Menu Button (Only if logged in, otherwise just Login button is enough) */}
-                {user && (
-                    <button 
+                {/* Mobile Menu Button */}
+                <button 
                     onClick={() => setIsMenuOpen(!isMenuOpen)}
                     className="lg:hidden text-gray-700 p-2 rounded-lg hover:bg-gray-100"
-                    >
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            {isMenuOpen ? (
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path>
-                            ) : (
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16m-7 6h7"></path>
-                            )}
-                        </svg>
-                    </button>
-                )}
+                >
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        {isMenuOpen ? (
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path>
+                        ) : (
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                        )}
+                    </svg>
+                </button>
             </div>
         </nav>
 
         {/* Mobile Menu */}
-        {user && isMenuOpen && (
+        {isMenuOpen && (
             <div className="lg:hidden bg-white shadow-lg border-t border-gray-100 absolute w-full left-0 z-40">
-                <button 
-                  onClick={() => { onOpenLocker(); setIsMenuOpen(false); }}
-                  className="block w-full text-left text-gray-700 py-4 px-6 hover:bg-indigo-50 border-b border-gray-50"
-                >
-                  Health Locker
-                </button>
-                <button 
-                  onClick={() => { onOpenChat(); setIsMenuOpen(false); }}
-                  className="block w-full text-left text-gray-700 py-4 px-6 hover:bg-indigo-50 border-b border-gray-50"
-                >
-                  Advocate AI
-                </button>
-                 <button 
-                  onClick={() => { onOpenPolicy(); setIsMenuOpen(false); }}
-                  className="block w-full text-left text-gray-700 py-4 px-6 hover:bg-indigo-50 border-b border-gray-50"
-                >
-                  Policy Q&A
-                </button>
-                <button 
-                  onClick={() => { onOpenCompare(); setIsMenuOpen(false); }}
-                  className="block w-full text-left text-gray-700 py-4 px-6 hover:bg-indigo-50 border-b border-gray-50"
-                >
-                  Compare Plans
-                </button>
-                 <button 
-                  onClick={() => { onOpenAssess(); setIsMenuOpen(false); }}
-                  className="block w-full text-left text-gray-700 py-4 px-6 hover:bg-indigo-50 border-b border-gray-50"
-                >
-                  Claim Assessor
-                </button>
-                <button 
-                  onClick={handleLogout} 
-                  className="block w-full text-left text-red-600 py-4 px-6 hover:bg-red-50 font-medium"
-                >
-                    Sign Out
-                </button>
+                {user ? (
+                    <>
+                    <button 
+                      onClick={() => { onOpenLocker(); setIsMenuOpen(false); }}
+                      className="block w-full text-left text-gray-700 py-4 px-6 hover:bg-indigo-50 border-b border-gray-50"
+                    >
+                      Health Locker
+                    </button>
+                    <button 
+                      onClick={() => { onOpenChat(); setIsMenuOpen(false); }}
+                      className="block w-full text-left text-gray-700 py-4 px-6 hover:bg-indigo-50 border-b border-gray-50"
+                    >
+                      Advocate AI
+                    </button>
+                     <button 
+                      onClick={() => { onOpenPolicy(); setIsMenuOpen(false); }}
+                      className="block w-full text-left text-gray-700 py-4 px-6 hover:bg-indigo-50 border-b border-gray-50"
+                    >
+                      Policy Q&A
+                    </button>
+                    <button 
+                      onClick={() => { onOpenCompare(); setIsMenuOpen(false); }}
+                      className="block w-full text-left text-gray-700 py-4 px-6 hover:bg-indigo-50 border-b border-gray-50"
+                    >
+                      Compare Plans
+                    </button>
+                     <button 
+                      onClick={() => { onOpenAssess(); setIsMenuOpen(false); }}
+                      className="block w-full text-left text-gray-700 py-4 px-6 hover:bg-indigo-50 border-b border-gray-50"
+                    >
+                      Claim Assessor
+                    </button>
+                    <button 
+                      onClick={handleLogout} 
+                      className="block w-full text-left text-red-600 py-4 px-6 hover:bg-red-50 font-medium"
+                    >
+                        Sign Out
+                    </button>
+                    </>
+                ) : (
+                    <>
+                        <button 
+                            onClick={() => { onOpenAuth('login'); setIsMenuOpen(false); }}
+                            className="block w-full text-left text-gray-700 py-4 px-6 hover:bg-indigo-50 border-b border-gray-50"
+                        >
+                            Log In
+                        </button>
+                        <button 
+                            onClick={() => { onOpenAuth('signup'); setIsMenuOpen(false); }}
+                            className="block w-full text-left text-indigo-600 font-bold py-4 px-6 hover:bg-indigo-50 border-b border-gray-50"
+                        >
+                            Sign Up
+                        </button>
+                    </>
+                )}
             </div>
         )}
     </header>

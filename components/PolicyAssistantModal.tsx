@@ -35,17 +35,17 @@ const PolicyAssistantModal: React.FC<PolicyAssistantModalProps> = ({ isOpen, onC
             <div className="w-full md:w-80 bg-gray-50 border-r border-gray-200 p-6 flex flex-col h-auto md:h-full shrink-0">
                 <div className="mb-6">
                     <h3 className="font-bold text-gray-900 text-xl flex items-center gap-2">
-                        <span>🤖</span> Policy Q&A Bot
+                        <span>🤖</span> HIP-QA Bot
                     </h3>
                     <p className="text-sm text-gray-500 mt-1">
-                        Self-service digital assistant for your insurance policies.
+                        Health Insurance Policy Q&A Bot. A self-service digital assistant.
                     </p>
                 </div>
 
                 <div className="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm mb-6">
                     <h4 className="text-sm font-semibold text-gray-800 mb-2">Context Documents</h4>
                     <p className="text-xs text-gray-500 mb-4">
-                        Upload your health insurance policy PDF here to prepare for the session.
+                        Upload your health insurance policy PDF here to prepare for the session (optional).
                     </p>
 
                     {/* Attachment List */}
@@ -89,7 +89,7 @@ const PolicyAssistantModal: React.FC<PolicyAssistantModalProps> = ({ isOpen, onC
                 <div className="hidden md:block mt-auto">
                    <div className="bg-blue-50 p-4 rounded-xl">
                         <p className="text-xs text-blue-800 leading-relaxed">
-                            <strong>Note:</strong> This tool uses Zapier AI. You will be redirected to a secure interface to upload your PDF and ask questions.
+                            <strong>Note:</strong> This tool uses Zapier Interfaces. You will be redirected to a secure interface to upload your PDF and ask questions.
                         </p>
                    </div>
                 </div>
@@ -121,21 +121,21 @@ const PolicyAssistantModal: React.FC<PolicyAssistantModalProps> = ({ isOpen, onC
                         <svg className="w-16 h-16 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
                     
-                    <h2 className="text-3xl font-bold text-gray-900 mb-4">Launch Policy Q&A Bot</h2>
-                    <p className="text-gray-600 max-w-md mb-8">
-                        Upload your policy PDF and ask natural-language questions about coverage, limits, and terms. Our AI extracts and summarizes key details instantly.
+                    <h2 className="text-3xl font-bold text-gray-900 mb-4">Health Insurance Policy Q&A Bot</h2>
+                    <p className="text-gray-600 max-w-2xl mb-8 leading-relaxed">
+                        The HIP-QA Bot automatically extracts text from your uploaded PDF, summarizes key details, stores the policy securely, and answers user questions strictly based on that specific policy. This improves comprehension and enhances transparency.
                     </p>
 
                     <button 
                         onClick={handleLaunchZapier}
                         className="bg-orange-600 hover:bg-orange-700 text-white text-lg font-semibold py-4 px-10 rounded-full shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all flex items-center gap-3"
                     >
-                        <span>Open Assistant</span>
+                        <span>Launch HIP-QA Bot</span>
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                     </button>
 
-                    <p className="mt-8 text-sm text-gray-400">
-                        Powered by Zapier Interfaces & OpenAI
+                    <p className="mt-8 text-xs text-gray-400">
+                        Built using Zapier Interfaces, Zapier Tables, Google Drive/Docs & AI
                     </p>
                 </div>
             </div>

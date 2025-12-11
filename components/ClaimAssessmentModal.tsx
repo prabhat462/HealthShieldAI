@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { DriveFile, ClaimAssessmentResult, User } from '../types';
+import { localAssessClaim } from '../services/localBackend';
 
 interface ClaimAssessmentModalProps {
   isOpen: boolean;
@@ -26,25 +27,13 @@ const ClaimAssessmentModal: React.FC<ClaimAssessmentModalProps> = ({ isOpen, onC
     setIsLoading(true);
     setResult(null);
 
-    const payload = { 
-        policyFileId: selectedPolicyId,
-        billFileId: selectedBillId,
-        email: user.email
-    };
-
     try {
-        const response = await fetch('/api/assess-claim', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
-        
-        const data = await response.json();
-        if (data.error) throw new Error(data.error);
+        // Use local backend
+        const data = await localAssessClaim(selectedPolicyId, selectedBillId);
         setResult(data);
     } catch (e) {
         console.error(e);
-        alert("Assessment failed. Please try again.");
+        alert("Assessment failed. Ensure you have a valid API Key.");
     } finally {
         setIsLoading(false);
     }

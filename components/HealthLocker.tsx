@@ -24,7 +24,7 @@ const HealthLocker: React.FC<HealthLockerProps> = ({ isOpen, onClose, user, file
                     <svg className="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
                 </div>
                 <h3 className="text-xl font-bold text-gray-900">Login Required</h3>
-                <p className="text-gray-600 mt-2 mb-6">You must be logged in with Google to access your Secure Health Locker.</p>
+                <p className="text-gray-600 mt-2 mb-6">You must be logged in to access your Secure Health Locker.</p>
                 <button onClick={onClose} className="bg-gray-200 text-gray-800 py-2 px-6 rounded-lg hover:bg-gray-300">Close</button>
             </div>
         </div>
@@ -58,7 +58,7 @@ const HealthLocker: React.FC<HealthLockerProps> = ({ isOpen, onClose, user, file
                     <img src={user.picture} alt={user.name} className="w-12 h-12 rounded-full border-2 border-indigo-400" />
                     <div>
                         <h2 className="text-2xl font-bold">{user.name}'s Health Locker</h2>
-                        <p className="text-indigo-200 text-sm">Secure Google Drive Storage</p>
+                        <p className="text-indigo-200 text-sm">Secure Document Storage</p>
                     </div>
                 </div>
                 <button onClick={onClose} className="text-indigo-200 hover:text-white bg-indigo-700/50 p-2 rounded-full">
@@ -113,7 +113,7 @@ const HealthLocker: React.FC<HealthLockerProps> = ({ isOpen, onClose, user, file
                     <div className="flex flex-col items-center justify-center h-full text-gray-400">
                         <svg className="w-20 h-20 mb-4 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"></path></svg>
                         <p className="text-lg">This folder is empty.</p>
-                        <p className="text-sm">Upload documents to safeguard them in your Google Drive.</p>
+                        <p className="text-sm">Upload documents to safeguard them in your local locker.</p>
                     </div>
                 ) : (
                     <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
@@ -141,7 +141,7 @@ const HealthLocker: React.FC<HealthLockerProps> = ({ isOpen, onClose, user, file
             </div>
             
             <div className="bg-gray-100 p-3 text-center text-xs text-gray-500">
-                Docs stored in: Google Drive / HealthShield AI / {user.email} / {activeTab}
+                Docs stored in: Local Storage / HealthShield AI / {user.email} / {activeTab}
             </div>
         </div>
     </div>

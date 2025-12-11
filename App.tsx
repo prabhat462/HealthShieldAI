@@ -10,8 +10,10 @@ import PolicyAssistantModal from './components/PolicyAssistantModal';
 import HealthLocker from './components/HealthLocker';
 import PolicyComparisonModal from './components/PolicyComparisonModal';
 import ClaimAssessmentModal from './components/ClaimAssessmentModal';
+import AuthModal from './components/AuthModal';
 
 import { User, DriveFile } from './types';
+import { localGetFiles, localUploadFile } from './services/localBackend';
 
 function App() {
   const [isChatModalOpen, setIsChatModalOpen] = useState(false);
@@ -19,6 +21,8 @@ function App() {
   const [isLockerOpen, setIsLockerOpen] = useState(false);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
   const [isAssessOpen, setIsAssessOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   
   // Initialize user state from localStorage to persist session on refresh
   const [user, setUser] = useState<User | null>(() => {
@@ -53,14 +57,16 @@ function App() {
     setUser(newUser);
   };
 
-  // Initial load of files if user is present (fetched from API to keep fresh)
+  const handleOpenAuth = (mode: 'login' | 'signup') => {
+      setAuthMode(mode);
+      setIsAuthModalOpen(true);
+  };
+
+  // Initial load of files if user is present (fetched from LocalDB)
   useEffect(() => {
     if (user) {
-        fetch('/api/documents?email=' + user.email)
-            .then(res => res.json())
-            .then(data => {
-                if(data.files) setLockerFiles(data.files);
-            })
+        localGetFiles(user.email)
+            .then(files => setLockerFiles(files))
             .catch(err => console.log("Failed to load docs", err));
     } else {
         setLockerFiles([]);
@@ -68,30 +74,14 @@ function App() {
   }, [user]);
 
   const handleUpload = async (file: File, folder: 'insurance' | 'reports') => {
-      // 1. Convert to Base64 for upload to worker
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = async () => {
-          const base64Data = (reader.result as string).split(',')[1];
-          
-          const res = await fetch('/api/upload', {
-              method: 'POST',
-              headers: {'Content-Type': 'application/json'},
-              body: JSON.stringify({
-                  name: file.name,
-                  type: file.type,
-                  size: (file.size / 1024).toFixed(0) + ' KB',
-                  folder: folder,
-                  data: base64Data,
-                  email: user?.email
-              })
-          });
-          
-          if(res.ok) {
-              const newFile = await res.json();
-              setLockerFiles(prev => [...prev, newFile]);
-          }
-      };
+      if(!user) return;
+      try {
+          const newFile = await localUploadFile(file, folder, user.email);
+          setLockerFiles(prev => [...prev, newFile]);
+      } catch (e) {
+          console.error("Upload failed", e);
+          alert("Failed to save file locally.");
+      }
   };
 
   return (
@@ -102,6 +92,7 @@ function App() {
         onOpenLocker={() => setIsLockerOpen(true)}
         onOpenCompare={() => setIsCompareOpen(true)}
         onOpenAssess={() => setIsAssessOpen(true)}
+        onOpenAuth={handleOpenAuth}
         user={user}
         setUser={handleSetUser}
       />
@@ -118,15 +109,14 @@ function App() {
                 onOpenPolicy={() => setIsPolicyModalOpen(true)}
             />
           ) : (
-            <LandingPage />
+            <LandingPage onOpenAuth={handleOpenAuth} />
           )}
       </main>
 
       {/* Only show Footer on Landing Page to maximize workspace on Dashboard */}
       {!user && <Footer />}
       
-      {/* Modals - Only Rendered/Functional when User is logged in (conceptually), 
-          but kept here for state management. The UI hides buttons to open them if !user anyway. */}
+      {/* Modals */}
       
       <ChatbotSection 
           isModalOpen={isChatModalOpen} 
@@ -159,6 +149,13 @@ function App() {
         onClose={() => setIsAssessOpen(false)}
         files={lockerFiles}
         user={user}
+      />
+
+      <AuthModal 
+        isOpen={isAuthModalOpen}
+        initialMode={authMode}
+        onClose={() => setIsAuthModalOpen(false)}
+        onLoginSuccess={(u) => handleSetUser(u)}
       />
     </div>
   );

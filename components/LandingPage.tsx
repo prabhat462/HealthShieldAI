@@ -1,14 +1,13 @@
 import React from 'react';
 
-const LandingPage: React.FC = () => {
+interface LandingPageProps {
+    onOpenAuth: (mode: 'login' | 'signup') => void;
+}
+
+const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    // Focus or highlight the Google Login button logic could go here
-    const btn = document.getElementById('googleBtn');
-    if(btn) btn.classList.add('ring-4', 'ring-indigo-300');
-    setTimeout(() => {
-        if(btn) btn.classList.remove('ring-4', 'ring-indigo-300');
-    }, 1000);
+    onOpenAuth('signup');
   };
 
   return (
@@ -29,7 +28,7 @@ const LandingPage: React.FC = () => {
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
                 <button 
-                    onClick={scrollToTop}
+                    onClick={() => onOpenAuth('signup')}
                     className="bg-gray-900 text-white font-bold py-4 px-8 rounded-xl shadow-xl hover:bg-gray-800 hover:-translate-y-1 transition-all duration-300 text-lg flex items-center justify-center gap-2"
                 >
                     Get Started for Free
@@ -119,7 +118,7 @@ const LandingPage: React.FC = () => {
                 Join thousands of users who are saving money and avoiding claim rejections with HealthShield AI.
             </p>
             <button 
-                onClick={scrollToTop}
+                onClick={() => onOpenAuth('signup')}
                 className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-4 px-10 rounded-full shadow-lg transition-all transform hover:scale-105"
             >
                 Create Free Account

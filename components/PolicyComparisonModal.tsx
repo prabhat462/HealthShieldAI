@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { DriveFile, ComparisonResult } from '../types';
+import { localComparePolicies } from '../services/localBackend';
 
 interface PolicyComparisonModalProps {
   isOpen: boolean;
@@ -23,18 +24,12 @@ const PolicyComparisonModal: React.FC<PolicyComparisonModalProps> = ({ isOpen, o
     setResult(null);
 
     try {
-      const response = await fetch('/api/compare', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fileId1: selectedFile1, fileId2: selectedFile2 })
-      });
-      
-      const data = await response.json();
-      if (data.error) throw new Error(data.error);
+      // Use Local Backend service instead of fetch
+      const data = await localComparePolicies(selectedFile1, selectedFile2);
       setResult(data);
     } catch (e) {
       console.error(e);
-      alert("Failed to compare policies. Please ensure both are valid PDFs.");
+      alert("Failed to compare policies. Ensure you have a valid API Key.");
     } finally {
       setIsLoading(false);
     }

@@ -25,17 +25,8 @@ const Dashboard: React.FC<DashboardProps> = ({
   const recentFiles = [...files].sort((a,b) => new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime()).slice(0, 3);
   const [claimsAnalyzed, setClaimsAnalyzed] = useState(0);
 
-  useEffect(() => {
-    if (user?.email) {
-        fetch('/api/user/stats?email=' + user.email)
-            .then(res => res.json())
-            .then(data => {
-                if(data.claimsAnalyzed !== undefined) setClaimsAnalyzed(data.claimsAnalyzed);
-            })
-            .catch(err => console.log("Failed to load stats", err));
-    }
-  }, [user]);
-
+  // In local mode, we don't have a backend database to fetch aggregate stats, so we default to 0 or mock it.
+  
   return (
     <div className="min-h-screen bg-gray-50 pt-28 pb-12">
       <div className="container mx-auto px-6">
